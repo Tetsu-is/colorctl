@@ -109,10 +109,10 @@ apply_xob() {
   fi
   local bg="${CC_THEME_BACKGROUND}ee"
   awk -v pri="$CC_THEME_PRIMARY" \
-      -v com="$CC_THEME_COMMENT" \
-      -v orn="$CC_THEME_ORANGE" \
-      -v alt="$CC_THEME_ALERT" \
-      -v bg="$bg" \
+    -v com="$CC_THEME_COMMENT" \
+    -v orn="$CC_THEME_ORANGE" \
+    -v alt="$CC_THEME_ALERT" \
+    -v bg="$bg" \
     '
   /^[[:space:]]*color = \{/ {
     in_color=1; depth=1;
@@ -149,7 +149,7 @@ apply_xob() {
     next
   }
   { print }
-  ' "$config" > "$config.tmp" && mv "$config.tmp" "$config"
+  ' "$config" >"$config.tmp" && mv "$config.tmp" "$config"
 }
 
 apply_picom() {
@@ -186,8 +186,7 @@ apply_starship() {
     else if (/^foreground/) { print "foreground = \"" fg "\"" }
     else if (/^current/)    { print "current = \""    cur "\"" }
     else if (/^comment/)    { print "comment = \""    com "\"" }
-    else if (/^purple/)     { print "purple = \""     pri "\"" }
-    else if (/^pink/)       { print "pink = \""       sec "\"" }
+    else if (/^primary/)     { print "primary = \""     pri "\"" }
     else if (/^red/)        { print "red = \""        alt "\"" }
     else if (/^cyan/)       { print "cyan = \""       cyn "\"" }
     else if (/^green/)      { print "green = \""      grn "\"" }

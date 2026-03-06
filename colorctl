@@ -101,6 +101,57 @@ color15 $CC_THEME_COLOR15
 EOF
 }
 
+apply_xob() {
+  local config=~/.config/xob/styles.cfg
+  if [ ! -f "$config" ]; then
+    echo "xob config not found: $config (skipping)"
+    return
+  fi
+  local bg="${CC_THEME_BACKGROUND}ee"
+  awk -v pri="$CC_THEME_PRIMARY" \
+      -v com="$CC_THEME_COMMENT" \
+      -v orn="$CC_THEME_ORANGE" \
+      -v alt="$CC_THEME_ALERT" \
+      -v bg="$bg" \
+    '
+  /^[[:space:]]*color = \{/ {
+    in_color=1; depth=1;
+    print "    color = {";
+    print "        normal = {";
+    print "            fg     = \"" pri "\";";
+    print "            bg     = \"" bg "\";";
+    print "            border = \"" bg "\";";
+    print "        };";
+    print "        alt = {";
+    print "            fg     = \"" com "\";";
+    print "            bg     = \"" bg "\";";
+    print "            border = \"" bg "\";";
+    print "        };";
+    print "        overflow = {";
+    print "            fg     = \"" orn "\";";
+    print "            bg     = \"" bg "\";";
+    print "            border = \"" bg "\";";
+    print "        };";
+    print "        altoverflow = {";
+    print "            fg     = \"" alt "\";";
+    print "            bg     = \"" bg "\";";
+    print "            border = \"" bg "\";";
+    print "        };";
+    next
+  }
+  in_color {
+    for (i=1; i<=length($0); i++) {
+      c = substr($0, i, 1)
+      if (c == "{") depth++
+      else if (c == "}") depth--
+    }
+    if (depth <= 0) { in_color=0; print "    };" }
+    next
+  }
+  { print }
+  ' "$config" > "$config.tmp" && mv "$config.tmp" "$config"
+}
+
 apply_picom() {
   local config=~/.config/picom/picom.conf
   if [ ! -f "$config" ]; then
@@ -153,6 +204,7 @@ reload_apps() {
   # i3-msg reload already triggers exec_always which restarts polybar via launch.sh
   i3-msg reload >/dev/null 2>&1 || true
   pkill -x picom || true
+  pkill -x xob || true
   picom --daemon 2>/dev/null || true
   # Broadcast to all running kitty instances via their per-process sockets
   for socket in /tmp/kitty-*; do
@@ -216,6 +268,7 @@ set)
   apply_kitty
   apply_starship
   apply_picom
+  apply_xob
   echo "$theme" >"$CURRENT_FILE"
   reload_apps
   echo "Done."
@@ -240,6 +293,7 @@ reload)
   apply_kitty
   apply_starship
   apply_picom
+  apply_xob
   reload_apps
   echo "Done."
   ;;
